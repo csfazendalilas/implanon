@@ -596,6 +596,9 @@ function enviar(botao){
   }
 }
 
+var CONTATO = '<p>🏥 <b>Consultas do dia:</b> para atendimento médico/enfermagem, procure o CS Alto Ribeirão às 7h, fichas por ordem de chegada.</p>' +
+  '<p>ou</p><p>Para agendar consulta, ligue para o 📞 <b>Alô Saúde Floripa: <a href="tel:08003333233">0800 333 3233</a></b>.</p>';
+
 function mostrarResultado(res){
   var caixa = document.getElementById('caixaResultado');
   var primeiroNome = esc((respostas.nome || '').split(' ')[0]);
@@ -605,17 +608,16 @@ function mostrarResultado(res){
     document.getElementById('infoElegivel').classList.remove('oculto');
   } else if(res.classificacao === 'AVALIAR COM MÉDICO'){
     caixa.className = 'resultado avaliar';
-    caixa.innerHTML = '<h2>Obrigada, ' + primeiroNome + '!</h2><p>Recebemos suas respostas. Algumas delas precisam ser <b>conversadas com a equipe antes da colocação</b>. Isso não quer dizer que você não pode usar o implante. Vamos entrar em contato.</p>';
+    caixa.innerHTML = '<h2>Obrigada, ' + primeiroNome + '!</h2><p>Recebemos suas respostas. Algumas delas precisam ser <b>conversadas com a equipe antes da colocação</b>. Isso não quer dizer que você não pode usar o implante.</p><p>Provavelmente será necessário <b>comparecer em consulta</b> antes da colocação.</p>' + CONTATO;
   } else {
     caixa.className = 'resultado nao';
-    caixa.innerHTML = '<h2>Obrigada, ' + primeiroNome + '!</h2><p>Recebemos suas respostas. Pelo que você informou, <b>o implante pode não ser o método mais indicado para você neste momento</b>. A equipe vai entrar em contato para conversar e ajudar a escolher a melhor opção.</p>' +
+    caixa.innerHTML = '<h2>Obrigada, ' + primeiroNome + '!</h2><p>Recebemos suas respostas. Pelo que você informou, <b>o implante pode não ser o método mais indicado para você neste momento</b>. </p><p>Provavelmente será necessário <b>comparecer em consulta</b> para conversar e escolher a melhor opção para você.</p>' + CONTATO +
       (respostas.possivelGravidez === 'Sim' ? '<p>Como você acha que pode estar grávida, procure a unidade de saúde para fazer um teste de gravidez.</p>' : '');
     if(respostas.possivelGravidez === 'Sim') document.getElementById('avisoFinal').classList.add('oculto');
   }
   if(respostas.sangramentoIrregular === 'Sim' || respostas.sangramentoIrregular === 'Não sei'){
     caixa.innerHTML += '<p><b>Sobre o sangramento irregular:</b> antes da colocação do implante, é necessário <b>comparecer a uma consulta</b> para investigar a causa desse sangramento.</p>' +
-      '<p>🏥 <b>Consultas do dia:</b> para atendimento médico/enfermagem, procure o CS Alto Ribeirão às 7h, fichas por ordem de chegada.</p>' +
-      '<p>ou</p><p>Para agendar consulta, ligue para o 📞 <b>Alô Saúde Floripa: <a href="tel:08003333233">0800 333 3233</a></b>.</p>';
+      (res.classificacao === 'ELEGÍVEL' ? CONTATO : '');
   }
   document.getElementById('progresso').style.width = '100%';
   mostrar('resultado');

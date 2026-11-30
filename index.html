@@ -613,7 +613,9 @@ function mostrarResultado(res){
     if(respostas.possivelGravidez === 'Sim') document.getElementById('avisoFinal').classList.add('oculto');
   }
   if(respostas.sangramentoIrregular === 'Sim' || respostas.sangramentoIrregular === 'Não sei'){
-    caixa.innerHTML += '<p><b>Sobre o sangramento irregular:</b> antes da colocação do implante, é necessário passar em consulta para investigar a causa desse sangramento. A equipe vai agendar com você.</p>';
+    caixa.innerHTML += '<p><b>Sobre o sangramento irregular:</b> antes da colocação do implante, é necessário <b>comparecer a uma consulta</b> para investigar a causa desse sangramento.</p>' +
+      '<p>🏥 <b>Consultas do dia:</b> para atendimento médico/enfermagem, procure o CS Alto Ribeirão às 7h, fichas por ordem de chegada.</p>' +
+      '<p>ou</p><p>Para agendar consulta, ligue para o 📞 <b>Alô Saúde Floripa: <a href="tel:08003333233">0800 333 3233</a></b>.</p>';
   }
   document.getElementById('progresso').style.width = '100%';
   mostrar('resultado');

@@ -197,6 +197,10 @@ var PASSOS = [
       'DIU de cobre','DIU hormonal (Mirena/Kyleena)','Implante (Implanon)','Anel vaginal ou adesivo','Laqueadura / vasectomia do parceiro','Coito interrompido / tabelinha','Outro' ] },
     { id:'macCorreto', rotulo:'Você usa esse método do jeito certo, sem esquecer, atrasar ou falhar?', ajuda:'Ex.: não esquece a pílula, a injeção está em dia, usa camisinha em todas as relações.', tipo:'radio', obrigatoria:true,
       mostrarSe:function(r){return r.mac && r.mac!=='Nenhum' && r.mac!=='Coito interrompido / tabelinha';}, opcoes:['Sim, sempre','Não / às vezes falho'] },
+    { id:'avisoGravidez', tipo:'aviso', html:'<b>IMPORTANTE – Evitar gravidez antes da colocação do implante</b><br>Para colocar o implante contraceptivo, precisamos ter segurança de que você não está grávida.<br>A partir de hoje até o dia da colocação, <b>evite relações sexuais ou utilize camisinha do início ao fim em todas as relações</b>.<br>Caso tenha relação sem proteção ou a camisinha estoure, avise a equipe de saúde antes do procedimento.' },
+    { id:'ultimaRelacaoDesprotegida', rotulo:'Quando foi sua última relação sexual sem proteção?', tipo:'radio', obrigatoria:true, opcoes:[
+      'Nunca tive relação sexual','Há mais de 21 dias','Entre 6 e 21 dias atrás','Nos últimos 5 dias','Não sei informar' ] },
+    { id:'compromissoCamisinha', rotulo:'Você se compromete a utilizar camisinha em todas as relações sexuais ou evitar relações até o dia da colocação do implante?', tipo:'radio', obrigatoria:true, opcoes:['Sim','Não'] },
     { id:'sangramentoIrregular', rotulo:'Você tem tido sangramento vaginal fora do normal (fora da menstruação, depois da relação) que ainda não foi avaliado por um profissional?', tipo:'radio', obrigatoria:true, opcoes:['Não','Sim','Não sei'] }
   ]},
   { titulo: 'Sua saúde', perguntas: [
@@ -298,6 +302,7 @@ function classificar(r, hoje){
 
   // ---------- Categoria 3 / avaliar com médico ----------
   if(r.possivelGravidez === 'Não sei') cat3.push('Paciente não sabe se está grávida');
+  if(r.ultimaRelacaoDesprotegida === 'Nos últimos 5 dias') cat3.push('Relação desprotegida nos últimos 5 dias: considerar contracepção de emergência; teste de gravidez ≥ 3 semanas após a relação');
   if(r.sangramentoIrregular === 'Sim') cat3.push('Sangramento genital irregular não investigado');
   if(r.sangramentoIrregular === 'Não sei') cat3.push('Dúvida sobre sangramento genital irregular não investigado');
   if(r.trombose === 'Sim, estou com trombose agora e NÃO uso anticoagulante') cat3.push('TEV agudo sem anticoagulação');
@@ -339,6 +344,7 @@ function classificar(r, hoje){
   var posParto = r.partoRecente === 'Sim';
   var criterios = [];
   if(r.relacaoDesdeMenstruacao === 'Não') criterios.push('sem relação desde a última menstruação');
+  if(r.ultimaRelacaoDesprotegida === 'Nunca tive relação sexual') criterios.push('nunca teve relação sexual');
   var metodoConfiavel = r.mac && ['Nenhum','Coito interrompido / tabelinha','Outro'].indexOf(r.mac) < 0;
   if(metodoConfiavel && r.macCorreto === 'Sim, sempre') criterios.push('uso correto de método confiável (' + r.mac + ')');
   if(diasDum !== null && diasDum >= 0 && diasDum <= 6) criterios.push('até 7 dias do início da menstruação');
@@ -356,6 +362,9 @@ function classificar(r, hoje){
   // ---------- Observações (não mudam a elegibilidade) ----------
   var idade = calcularIdade(r.nascimento, hoje);
   if(idade !== null && idade < 18) obs.push('Adolescente (' + idade + ' anos): garantir sigilo; não exige autorização dos responsáveis');
+  if(r.ultimaRelacaoDesprotegida === 'Entre 6 e 21 dias atrás') obs.push('Relação desprotegida há 6–21 dias: teste de gravidez só confiável após 21 dias');
+  if(r.ultimaRelacaoDesprotegida === 'Não sei informar') obs.push('Não sabe informar última relação desprotegida');
+  if(r.compromissoCamisinha === 'Não') obs.push('NÃO se compromete com camisinha/abstinência até a inserção: reforçar orientação');
   if(r.has === 'Sim') obs.push('HAS'); if(r.has === 'Não sei') obs.push('HAS: não sabe');
   if(r.dm === 'Sim') obs.push('DM'); if(r.dm === 'Não sei') obs.push('DM: não sabe');
   if(r.obesidade === 'Sim') obs.push('Obesidade');
@@ -419,6 +428,7 @@ function montarPerguntas(){
   PASSOS.forEach(function(p, i){
     html += '<div class="card" data-passo="' + i + '"><h2>' + (i + 1) + '. ' + esc(p.titulo) + '</h2>';
     p.perguntas.forEach(function(q){
+      if(q.tipo === 'aviso'){ html += '<div class="destaque" style="background:var(--alerta-bg)">' + q.html + '</div>'; return; }
       html += '<div class="pergunta" data-id="' + q.id + '">';
       html += '<label class="titulo"' + (['texto','tel','data','textarea'].indexOf(q.tipo)>=0 ? ' for="q_'+q.id+'"' : '') + '>' + esc(q.rotulo) + (q.obrigatoria ? ' *' : '') + '</label>';
       if(q.ajuda) html += '<p class="ajuda">' + esc(q.ajuda) + '</p>';
@@ -456,6 +466,7 @@ function montarPerguntas(){
 
 function lerRespostas(){
   PASSOS.forEach(function(p){ p.perguntas.forEach(function(q){
+    if(q.tipo === 'aviso') return;
     if(q.tipo === 'checkbox'){
       respostas[q.id] = Array.prototype.map.call(document.querySelectorAll('input[name="'+q.id+'"]:checked'), function(e){return e.value;});
     } else if(q.tipo === 'radio'){
@@ -498,6 +509,7 @@ function validarTudo(){
   var ok = true, primeiro = null;
   var todas = []; PASSOS.forEach(function(p){ todas = todas.concat(p.perguntas); });
   todas.forEach(function(q){
+    if(q.tipo === 'aviso') return;
     var div = document.querySelector('.pergunta[data-id="'+q.id+'"]');
     var visivel = !q.mostrarSe || q.mostrarSe(respostas);
     var v = respostas[q.id];
@@ -555,7 +567,7 @@ function montarLinha(r, res){
     ['Contracepção de reserva', res.contracepcaoReserva]
   ];
   PASSOS.forEach(function(p){ p.perguntas.forEach(function(q){
-    if(['nome','nascimento','telefone','consentimento'].indexOf(q.id) >= 0) return;
+    if(q.tipo === 'aviso' || ['nome','nascimento','telefone','consentimento'].indexOf(q.id) >= 0) return;
     var v = r[q.id]; linha.push([q.rotulo, Array.isArray(v) ? v.join(', ') : v]);
   });});
   linha.push(['Consentimento LGPD', r.consentimento && r.consentimento.length ? 'Sim' : 'Não']);

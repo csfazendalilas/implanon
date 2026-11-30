@@ -202,7 +202,7 @@ var PASSOS = [
     { id:'ultimaRelacaoDesprotegida', rotulo:'Quando foi sua última relação sexual sem proteção (sem nenhum método, ou com falha: camisinha estourou, esqueceu a pílula, injeção atrasada)?', tipo:'radio', obrigatoria:true, opcoes:[
       'Nunca tive relação sexual','Há mais de 21 dias','Entre 6 e 21 dias atrás','Nos últimos 5 dias','Não sei informar' ] },
     { id:'compromissoCamisinha', rotulo:'Você se compromete a utilizar camisinha em todas as relações sexuais ou evitar relações até o dia da colocação do implante?', tipo:'radio', obrigatoria:true, opcoes:['Sim','Tenho dificuldade (por exemplo, o parceiro não aceita camisinha)'] },
-    { id:'sangramentoIrregular', rotulo:'Você tem tido sangramento vaginal fora do normal (fora da menstruação, depois da relação) que ainda não foi avaliado por um profissional?', tipo:'radio', obrigatoria:true, opcoes:['Não','Sim','Não sei'] }
+    { id:'sangramentoIrregular', rotulo:'Você tem tido sangramento vaginal fora do normal (fora da menstruação, depois da relação) que ainda não foi avaliado por um profissional?', ajuda:'Atenção: se você estiver com sangramento irregular, é necessário passar em consulta antes da colocação para investigar a causa do sangramento.', tipo:'radio', obrigatoria:true, opcoes:['Não','Sim','Não sei'] }
   ]},
   { titulo: 'Sua saúde', perguntas: [
     { id:'has', rotulo:'Você tem pressão alta (hipertensão)?', tipo:'radio', obrigatoria:true, opcoes:['Não','Sim','Não sei'] },
@@ -304,7 +304,7 @@ function classificar(r, hoje){
   // ---------- Categoria 3 / avaliar com médico ----------
   if(r.possivelGravidez === 'Não sei') cat3.push('Paciente não sabe se está grávida');
   if(r.ultimaRelacaoDesprotegida === 'Nos últimos 5 dias') cat3.push('Relação desprotegida nos últimos 5 dias: considerar contracepção de emergência; teste de gravidez ≥ 3 semanas após a relação');
-  if(r.sangramentoIrregular === 'Sim') cat3.push('Sangramento genital irregular não investigado');
+  if(r.sangramentoIrregular === 'Sim') cat3.push('Sangramento genital irregular não investigado: consulta para investigação antes da inserção');
   if(r.sangramentoIrregular === 'Não sei') cat3.push('Dúvida sobre sangramento genital irregular não investigado');
   if(r.trombose === 'Sim, estou com trombose agora e NÃO uso anticoagulante') cat3.push('TEV agudo sem anticoagulação');
   if(r.iamAvc === 'Sim, enquanto estava usando o implante') cat3.push('IAM/AVC em vigência do implante');
@@ -611,6 +611,9 @@ function mostrarResultado(res){
     caixa.innerHTML = '<h2>Obrigada, ' + primeiroNome + '!</h2><p>Recebemos suas respostas. Pelo que você informou, <b>o implante pode não ser o método mais indicado para você neste momento</b>. A equipe vai entrar em contato para conversar e ajudar a escolher a melhor opção.</p>' +
       (respostas.possivelGravidez === 'Sim' ? '<p>Como você acha que pode estar grávida, procure a unidade de saúde para fazer um teste de gravidez.</p>' : '');
     if(respostas.possivelGravidez === 'Sim') document.getElementById('avisoFinal').classList.add('oculto');
+  }
+  if(respostas.sangramentoIrregular === 'Sim' || respostas.sangramentoIrregular === 'Não sei'){
+    caixa.innerHTML += '<p><b>Sobre o sangramento irregular:</b> antes da colocação do implante, é necessário passar em consulta para investigar a causa desse sangramento. A equipe vai agendar com você.</p>';
   }
   document.getElementById('progresso').style.width = '100%';
   mostrar('resultado');

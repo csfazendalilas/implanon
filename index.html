@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Implante contraceptivo (Implanon) – Avaliação</title>
+<style>
+  :root{
+    --cor:#7b3f8c; --cor-clara:#f4ecf7; --texto:#2b2b2b; --cinza:#6b6b6b;
+    --ok:#1e7d4f; --ok-bg:#e6f5ed; --alerta:#9a6a00; --alerta-bg:#fff6dc;
+    --erro:#a12a2a; --erro-bg:#fdeaea; --borda:#e2d6e6;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;color:var(--texto);background:#faf7fb;line-height:1.5;font-size:16px}
+  .wrap{max-width:720px;margin:0 auto;padding:20px 16px 60px}
+  header{text-align:center;margin-bottom:12px}
+  header h1{color:var(--cor);font-size:1.5rem;margin:8px 0 4px}
+  header p{margin:0;color:var(--cinza)}
+  .barra{position:sticky;top:0;z-index:5;height:6px;background:var(--borda);border-radius:4px;overflow:hidden;margin:16px 0}
+  .barra div{height:100%;width:0;background:var(--cor);transition:width .3s}
+  .card{background:#fff;border:1px solid var(--borda);border-radius:14px;padding:20px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+  .card h2{color:var(--cor);font-size:1.2rem;margin:0 0 12px}
+  .card h3{font-size:1.05rem;margin:18px 0 6px}
+  .pergunta{margin:0 0 20px}
+  .pergunta > label.titulo{display:block;font-weight:600;margin-bottom:4px}
+  .ajuda{font-size:.9rem;color:var(--cinza);margin:0 0 8px}
+  .opcoes label{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--borda);border-radius:10px;margin-bottom:6px;cursor:pointer;background:#fff}
+  .opcoes label:hover{background:var(--cor-clara)}
+  .opcoes input{margin-top:4px;accent-color:var(--cor);flex-shrink:0}
+  input[type=text],input[type=tel],input[type=date],textarea{width:100%;padding:10px 12px;border:1px solid var(--borda);border-radius:10px;font:inherit}
+  textarea{min-height:80px}
+  .erro-campo{color:var(--erro);font-size:.9rem;margin-top:4px;display:none}
+  .pergunta.invalida .erro-campo{display:block}
+  .pergunta.invalida > label.titulo{color:var(--erro)}
+  .botoes{display:flex;justify-content:space-between;gap:10px;margin-top:8px}
+  button{font:inherit;padding:12px 20px;border-radius:10px;border:none;cursor:pointer}
+  .primario{background:var(--cor);color:#fff;font-weight:600}
+  .primario:disabled{opacity:.6;cursor:wait}
+  .secundario{background:#fff;color:var(--cor);border:1px solid var(--cor)}
+  .pros-contras{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:560px){.pros-contras{grid-template-columns:1fr}}
+  .pros,.contras{border-radius:10px;padding:12px 14px}
+  .pros{background:var(--ok-bg)} .contras{background:var(--alerta-bg)}
+  .pros h3,.contras h3{margin-top:0}
+  ul{padding-left:20px;margin:6px 0}
+  .destaque{background:var(--cor-clara);border-radius:10px;padding:12px 14px;margin:12px 0}
+  .resultado{border-radius:14px;padding:20px;margin-bottom:16px}
+  .resultado.elegivel{background:var(--ok-bg);border:1px solid #b6e0c8}
+  .resultado.avaliar{background:var(--alerta-bg);border:1px solid #f0d98a}
+  .resultado.nao{background:var(--erro-bg);border:1px solid #f1bcbc}
+  .resultado h2{margin-top:0}
+  .oculto{display:none !important}
+  .idade{font-size:.9rem;color:var(--cor);margin-top:4px}
+  .aviso-teste{background:#fff3cd;border:1px dashed #d6a400;padding:8px 12px;border-radius:8px;font-size:.85rem;margin-bottom:12px}
+  table.padroes{width:100%;border-collapse:collapse;font-size:.92rem}
+  table.padroes td{border-bottom:1px solid var(--borda);padding:6px 4px;vertical-align:top}
+  small.rodape{display:block;text-align:center;color:var(--cinza);margin-top:24px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Implante contraceptivo (Implanon®)</h1>
+    <p>Questionário para saber se o implante é uma boa opção para você</p>
+  </header>
+  <div id="avisoTeste" class="aviso-teste oculto">Modo de demonstração: as respostas não estão sendo salvas em nenhuma planilha.</div>
+  <div class="barra"><div id="progresso"></div></div>
+
+  <!-- ===================== INTRODUÇÃO ===================== -->
+  <section class="passo" data-passo="formulario">
+    <div class="card">
+      <h2>O que é o implante?</h2>
+      <p>É um bastonete pequeno e flexível (do tamanho de um palito de fósforo) colocado embaixo da pele, na parte de dentro do braço, com anestesia local. Ele libera aos poucos um hormônio parecido com a progesterona (o <b>etonogestrel</b>), que impede a ovulação. Dura até <b>3 anos</b> e pode ser retirado quando você quiser, com rápido retorno da fertilidade.</p>
+      <div class="destaque">É um dos métodos <b>mais eficazes que existem</b>: cerca de <b>5 gestações a cada 10.000 usuárias</b> no primeiro ano (0,05%). Funciona melhor que a laqueadura, sem precisar de cirurgia, e você não precisa lembrar de tomar nada.</div>
+      <div class="pros-contras">
+        <div class="pros">
+          <h3>Vantagens</h3>
+          <ul>
+            <li>Altíssima eficácia</li>
+            <li>Dura até 3 anos</li>
+            <li>Não precisa lembrar todo dia</li>
+            <li>Pode ser usado amamentando</li>
+            <li>Pode diminuir cólica menstrual e dor da endometriose</li>
+            <li>Não tem estrogênio</li>
+          </ul>
+        </div>
+        <div class="contras">
+          <h3>Pontos de atenção</h3>
+          <ul>
+            <li><b>A menstruação muda</b> e fica imprevisível: pode parar, ficar mais rara, ou vir com escapes e sangramentos irregulares. É o principal motivo de desistência</li>
+            <li>Algumas pessoas relatam dor de cabeça, acne, alteração de peso ou de humor</li>
+            <li>Não protege contra ISTs (use camisinha para isso)</li>
+            <li>Colocação e retirada são feitas por profissional</li>
+          </ul>
+        </div>
+      </div>
+      <p class="ajuda" style="margin-top:14px">As perguntas abaixo levam cerca de 5 minutos. Elas servem para ver se o implante é seguro para você. Suas respostas são <b>sigilosas</b> e vão apenas para a equipe de saúde.</p>
+      <p class="ajuda"><b>Adolescentes:</b> você tem direito a ser atendida mesmo sem a presença ou autorização dos pais ou responsáveis, e suas informações são confidenciais.</p>
+    </div>
+    <!-- As perguntas são montadas pelo script abaixo -->
+    <div id="passosPerguntas"></div>
+    <div class="botoes"><span></span><button class="primario" data-acao="enviar">Enviar respostas</button></div>
+  </section>
+
+  <!-- ===================== RESULTADO ===================== -->
+  <section class="passo oculto" data-passo="resultado">
+    <div id="caixaResultado" class="resultado"></div>
+    <div id="infoElegivel" class="oculto">
+      <div class="card">
+        <h2>Como é usar o implante</h2>
+        <h3>Sobre a menstruação</h3>
+        <p>Com o implante, o sangramento muda. Isso <b>não é sinal de problema</b> e não quer dizer que o método está falhando. Os padrões possíveis são:</p>
+        <table class="padroes">
+          <tr><td><b>Sem menstruação</b> (amenorreia)</td><td>Não faz mal à saúde; o sangue não fica “acumulado”.</td></tr>
+          <tr><td><b>Sangramento raro</b></td><td>Menos de 3 episódios em 3 meses.</td></tr>
+          <tr><td><b>Sangramento regular</b></td><td>Parecido com uma menstruação normal.</td></tr>
+          <tr><td><b>Sangramento frequente ou prolongado</b></td><td>Mais episódios ou que duram mais dias. Acontece com 20 a 25% das usuárias.</td></tr>
+        </table>
+        <ul>
+          <li>A maioria (75 a 80%) tem um padrão considerado bom.</li>
+          <li>As mudanças são mais comuns nos <b>primeiros 3 meses</b>.</li>
+          <li>Quem tem um padrão bom nos primeiros 3 meses costuma mantê-lo por pelo menos 2 anos.</li>
+          <li>Quem tem sangramento incômodo no começo tem cerca de 50% de chance de melhorar nos 3 a 6 meses seguintes.</li>
+          <li>Se o sangramento incomodar, <b>existem remédios que ajudam</b>. Converse com a equipe; não é preciso tirar o implante por causa disso.</li>
+        </ul>
+        <h3>Outros efeitos possíveis</h3>
+        <p>Algumas usuárias relatam dor de cabeça, acne (cerca de 8 a 17%), alteração de peso ou de humor e de libido. Não está provado que o implante cause esses efeitos, e poucas pessoas param o método por causa deles.</p>
+        <h3>Quando colocar</h3>
+        <ul>
+          <li>Pode ser colocado em qualquer dia do ciclo, desde que <b>não haja chance de gravidez</b>.</li>
+          <li>Se for colocado do <b>1º ao 5º dia da menstruação</b>, protege na hora.</li>
+          <li>Em qualquer outro momento, <b>use camisinha nos 7 dias seguintes</b> à colocação.</li>
+          <li>Não precisa de exame de sangue nem de exame ginecológico antes.</li>
+          <li>Se houver dúvida sobre gravidez, pode ser pedido um teste (feito pelo menos 2 semanas depois da última relação).</li>
+          <li>Se você já usa um implante e vai trocar dentro dos 3 anos, não precisa ficar sem relações antes.</li>
+        </ul>
+        <h3>Depois da colocação</h3>
+        <ul>
+          <li>Mantenha o curativo limpo e seco conforme orientado. Um roxinho no local é comum.</li>
+          <li><b>Procure a unidade</b> se o local ficar vermelho, quente, muito dolorido ou com pus, ou se tiver febre.</li>
+          <li>Se o implante parecer quebrado ou dobrado, avise a equipe (geralmente continua funcionando).</li>
+          <li>Se começar a usar algum remédio novo, avise que usa implante: alguns remédios diminuem o efeito dele.</li>
+          <li>Se engravidar usando o implante (é muito raro), ele deve ser retirado logo. O hormônio <b>não causa malformação</b> no bebê.</li>
+        </ul>
+        <p class="destaque">A equipe vai entrar em contato para agendar a colocação. Se tiver dúvidas, anote para conversarmos no dia.</p>
+      </div>
+    </div>
+    <div class="botoes"><span></span><button class="secundario" onclick="location.reload()">Preencher novamente</button></div>
+  </section>
+
+  <small class="rodape">Este questionário não substitui a consulta. A decisão final é feita junto com a equipe de saúde.</small>
+</div>
+
+<script>
+/* ============================================================
+   PERGUNTAS
+   Cada passo tem um título e uma lista de perguntas.
+   tipo: texto | tel | data | radio | checkbox | textarea
+   mostrarSe: função que recebe as respostas e diz se a pergunta aparece
+   ============================================================ */
+// Endereço do app da Web (Apps Script) que grava as respostas na planilha.
+// Usado quando a página está hospedada fora do Google (GitHub Pages, Google Sites etc.).
+var ENDERECO_PLANILHA = 'https://script.google.com/macros/s/AKfycbzXXOJ2uuiIl_MG_ReVeLAgc8NqeH5sGuSPx9r_NgkmX2KVr9sHkkPHOxq3uiaYHnGDLg/exec';
+var NO_APPS_SCRIPT = !!(window.google && google.script && google.script.run);
+var MODO_DEMO = !NO_APPS_SCRIPT && (!ENDERECO_PLANILHA || /(^$|claude|localhost)/.test(location.hostname));
+var NENHUM = 'Nenhum';
+var PASSOS = [
+  { titulo: 'Sobre você', perguntas: [
+    { id:'nome', rotulo:'Nome completo', tipo:'texto', obrigatoria:true },
+    { id:'nascimento', rotulo:'Data de nascimento', tipo:'data', obrigatoria:true },
+    { id:'telefone', rotulo:'Telefone / WhatsApp para contato', tipo:'tel', obrigatoria:false, ajuda:'Opcional, mas ajuda a equipe a falar com você.' },
+    { id:'interesse', rotulo:'Você quer colocar o implante?', tipo:'radio', obrigatoria:true, opcoes:[
+      'Sim, quero colocar', 'Tenho interesse, mas ainda tenho dúvidas', 'Já uso o implante e quero trocar' ] }
+  ]},
+  { titulo: 'Gestações e pós-parto', perguntas: [
+    { id:'gestacoes', rotulo:'Quantas vezes você já engravidou?', ajuda:'Conte todas as gestações, inclusive abortos.', tipo:'radio', obrigatoria:true, opcoes:['Nenhuma','1','2','3','4 ou mais'] },
+    { id:'partoRecente', rotulo:'Você teve bebê nos últimos 12 meses?', tipo:'radio', obrigatoria:true, opcoes:['Não','Sim'] },
+    { id:'tempoPosParto', rotulo:'Há quanto tempo foi o parto?', tipo:'radio', obrigatoria:true,
+      mostrarSe:function(r){return r.partoRecente==='Sim';},
+      opcoes:['Menos de 21 dias','Entre 21 dias e 4 semanas','Entre 4 semanas e 6 meses','Mais de 6 meses'] },
+    { id:'amamentacao', rotulo:'Você está amamentando?', tipo:'radio', obrigatoria:true,
+      mostrarSe:function(r){return r.partoRecente==='Sim';},
+      opcoes:['Sim, só leite materno (ou quase só)','Sim, mas o bebê também toma fórmula ou outros alimentos','Não'] },
+    { id:'menstruacaoVoltou', rotulo:'A menstruação já voltou depois do parto?', tipo:'radio', obrigatoria:true,
+      mostrarSe:function(r){return r.partoRecente==='Sim';}, opcoes:['Não','Sim'] },
+    { id:'abortoRecente', rotulo:'Você teve aborto ou perda de gravidez no último mês?', tipo:'radio', obrigatoria:true,
+      opcoes:['Não','Sim, há 7 dias ou menos','Sim, há mais de 7 dias'] }
+  ]},
+  { titulo: 'Menstruação e chance de gravidez', perguntas: [
+    { id:'possivelGravidez', rotulo:'Você acha que pode estar grávida agora?', tipo:'radio', obrigatoria:true, opcoes:['Não','Sim','Não sei'] },
+    { id:'dum', rotulo:'Qual foi o primeiro dia da sua última menstruação?', tipo:'data', obrigatoria:false, ajuda:'Se não lembrar, deixe em branco.' },
+    { id:'relacaoDesdeMenstruacao', rotulo:'Teve relação sexual com penetração vaginal desde a última menstruação?', tipo:'radio', obrigatoria:true, opcoes:['Não','Sim','Não se aplica / não menstruo'] },
+    { id:'mac', rotulo:'Qual método para evitar gravidez você usa hoje?', tipo:'radio', obrigatoria:true, opcoes:[
+      'Nenhum','Camisinha','Pílula anticoncepcional','Pílula só de progesterona (de amamentação)','Injeção mensal','Injeção de 3 em 3 meses',
+      'DIU de cobre','DIU hormonal (Mirena/Kyleena)','Implante (Implanon)','Anel vaginal ou adesivo','Laqueadura / vasectomia do parceiro','Coito interrompido / tabelinha','Outro' ] },
+    { id:'macCorreto', rotulo:'Você usa esse método do jeito certo, sem esquecer, atrasar ou falhar?', ajuda:'Ex.: não esquece a pílula, a injeção está em dia, usa camisinha em todas as relações.', tipo:'radio', obrigatoria:true,
+      mostrarSe:function(r){return r.mac && r.mac!=='Nenhum' && r.mac!=='Coito interrompido / tabelinha';}, opcoes:['Sim, sempre','Não / às vezes falho'] },
+    { id:'sangramentoIrregular', rotulo:'Você tem tido sangramento vaginal fora do normal (fora da menstruação, depois da relação) que ainda não foi avaliado por um profissional?', tipo:'radio', obrigatoria:true, opcoes:['Não','Sim','Não sei'] }
+  ]},
+  { titulo: 'Sua saúde', perguntas: [
+    { id:'has', rotulo:'Você tem pressão alta (hipertensão)?', tipo:'radio', obrigatoria:true, opcoes:['Não','Sim','Não sei'] },
+    { id:'dm', rotulo:'Você tem diabetes?', tipo:'radio', obrigatoria:true, opcoes:['Não','Sim','Não sei'] },
+    { id:'obesidade', rotulo:'Você tem obesidade ou está bem acima do peso?', tipo:'radio', obrigatoria:true, opcoes:['Não','Sim','Não sei'] },
+    { id:'tabagismo', rotulo:'Você fuma (cigarro, cigarro de palha, narguilé ou cigarro eletrônico/vape)?', tipo:'radio', obrigatoria:true, opcoes:['Não','Sim','Parei de fumar'] },
+    { id:'cardiopatia', rotulo:'Você tem alguma doença no coração (por exemplo, problema nas válvulas do coração, sopro que precisa de acompanhamento, insuficiência cardíaca)?', tipo:'radio', obrigatoria:true, opcoes:['Não','Sim','Não sei'] },
+    { id:'trombofilia', rotulo:'Você tem trombofilia (problema no sangue que facilita formar coágulos e trombose) ou alguém da família próxima (mãe, pai, irmã/irmão, filha/filho) já teve trombose?', tipo:'checkbox', obrigatoria:true, opcoes:[
+      NENHUM,'Eu tenho trombofilia (já fiz exame e deu alterado)','Mãe, pai, irmã/irmão ou filha/filho já teve trombose','Não sei' ] },
+    { id:'saudeMental', rotulo:'Saúde mental e uso de substâncias: marque o que se aplica a você', ajuda:'Isso não impede o implante. Ajuda a equipe a cuidar melhor de você.', tipo:'checkbox', obrigatoria:true, opcoes:[
+      NENHUM,'Depressão','Ansiedade','Outro problema de saúde mental','Uso frequente de álcool','Uso de outras drogas (maconha, cocaína, crack etc.)' ] },
+    { id:'hivTb', rotulo:'Você tem HIV ou está tratando tuberculose?', tipo:'checkbox', obrigatoria:true, opcoes:[NENHUM,'HIV','Tuberculose (em tratamento)'] },
+    { id:'antirretroviral', rotulo:'Quais remédios para HIV você toma?', ajuda:'Se não souber, marque "Não sei" e traga a receita no dia.', tipo:'checkbox', obrigatoria:true,
+      mostrarSe:function(r){return (r.hivTb||[]).indexOf('HIV')>=0;},
+      opcoes:['Dolutegravir','Efavirenz','Ritonavir (ou remédio junto com ritonavir, como lopinavir/r, atazanavir/r, darunavir/r)','Outro','Não sei','Não tomo remédio para HIV'] },
+    { id:'rifampicina', rotulo:'No tratamento da tuberculose você usa rifampicina ou rifabutina?', ajuda:'A maioria dos tratamentos de tuberculose tem rifampicina.', tipo:'radio', obrigatoria:true,
+      mostrarSe:function(r){return (r.hivTb||[]).indexOf('Tuberculose (em tratamento)')>=0;}, opcoes:['Sim','Não','Não sei'] }
+  ]},
+  { titulo: 'Remédios que você usa', perguntas: [
+    { id:'indutores', rotulo:'Você usa algum destes remédios?', ajuda:'Eles podem diminuir o efeito do implante.', tipo:'checkbox', obrigatoria:true, opcoes:[
+      NENHUM,'Carbamazepina (Tegretol)','Oxcarbazepina (Trileptal)','Fenitoína (Hidantal)','Fenobarbital (Gardenal) ou outro barbitúrico','Topiramato','Rufinamida',
+      'Griseofulvina (antifúngico)','Aprepitante (para enjoo)','Erva de São João (hipérico)','Parei algum desses há menos de 4 semanas' ] },
+    { id:'teratogenicos', rotulo:'Você usa algum destes remédios, que não podem ser usados na gravidez?', tipo:'checkbox', obrigatoria:true, opcoes:[
+      NENHUM,'Isotretinoína (Roacutan)','Ácido valproico / valproato (Depakene, Depakote)','Metotrexato','Varfarina (Marevan)','Micofenolato','Talidomida','Lítio','Outro que o médico disse para não engravidar' ] },
+    { id:'outrosMedicamentos', rotulo:'Outros remédios que você usa todo dia (opcional)', tipo:'textarea', obrigatoria:false }
+  ]},
+  { titulo: 'Algumas condições importantes', perguntas: [
+    { id:'cancerMama', rotulo:'Você tem ou já teve câncer de mama?', ajuda:'Câncer de mama só na família não conta.', tipo:'radio', obrigatoria:true, opcoes:[
+      'Não','Sim, tenho agora ou estou em tratamento','Sim, tratei e terminei há menos de 5 anos','Sim, tratei há mais de 5 anos e estou sem a doença' ] },
+    { id:'outraNeoplasia', rotulo:'Você tem algum outro câncer ou tumor que o médico disse ser sensível a hormônio?', tipo:'radio', obrigatoria:true, opcoes:['Não','Sim','Não sei'] },
+    { id:'trombose', rotulo:'Você já teve trombose (coágulo na perna) ou embolia no pulmão?', tipo:'radio', obrigatoria:true, opcoes:[
+      'Não','Sim, estou com trombose agora e NÃO uso anticoagulante','Sim, estou tratando agora com anticoagulante','Sim, no passado (já tratei)' ] },
+    { id:'coagulacao', rotulo:'Você usa remédio para "afinar o sangue" (anticoagulante) ou tem facilidade para sangrar?', ajuda:'Ex.: varfarina (Marevan), rivaroxabana (Xarelto), apixabana (Eliquis), enoxaparina (Clexane). Sangrar com facilidade = cortes que demoram a parar de sangrar, roxos que aparecem sem motivo, sangramento forte em extração de dente.', tipo:'checkbox', obrigatoria:true, opcoes:[
+      NENHUM,'Uso anticoagulante','Tenho algum problema de coagulação (o sangue demora a coagular, como hemofilia ou doença de von Willebrand)','Sangro ou fico roxa com facilidade' ] },
+    { id:'iamAvc', rotulo:'Você já teve infarto ou AVC (derrame)?', tipo:'radio', obrigatoria:true, opcoes:[
+      'Não','Sim, no passado','Sim, enquanto estava usando o implante' ] },
+    { id:'enxaqueca', rotulo:'Você tem enxaqueca?', ajuda:'Aura = antes da dor, ver luzes, pontos brilhantes, linhas em zigue-zague ou perder parte da visão, ou sentir formigamento.', tipo:'radio', obrigatoria:true, opcoes:[
+      'Não','Sim, sem aura','Sim, com aura','Sim, com aura que começou enquanto eu usava o implante' ] },
+    { id:'figado', rotulo:'Você tem alguma destas doenças do fígado?', tipo:'checkbox', obrigatoria:true, opcoes:[
+      NENHUM,'Adenoma (tumor benigno) no fígado','Câncer de fígado','Cirrose grave','Tenho doença no fígado mas não sei qual' ] },
+    { id:'lupus', rotulo:'Você tem lúpus?', tipo:'radio', obrigatoria:true, opcoes:[
+      'Não','Sim, e o anticorpo antifosfolípide é negativo','Sim, e o anticorpo antifosfolípide é positivo (SAF)','Sim, mas não sei sobre esse anticorpo' ] },
+    { id:'alergia', rotulo:'Você já teve alergia ao implante, ao etonogestrel ou a algum componente dele?', tipo:'radio', obrigatoria:true, opcoes:['Não','Sim'] },
+    { id:'outraCondicao', rotulo:'Tem alguma outra doença ou condição de saúde que a equipe deva saber? (opcional)', tipo:'textarea', obrigatoria:false }
+  ]},
+  { titulo: 'Sobre a colocação e o seu dia a dia', perguntas: [
+    { id:'alergiaProcedimento', rotulo:'Você tem alergia a algum destes?', tipo:'checkbox', obrigatoria:true, opcoes:[
+      NENHUM,'Anestesia local (lidocaína, "xilocaína", anestesia de dentista)','Látex (borracha de luva ou de camisinha)','Antisséptico para limpar a pele (iodo/povidine ou clorexidina)','Não sei' ] },
+    { id:'queloide', rotulo:'Você costuma ter queloide (cicatriz alta e grossa, que cresce além do corte)?', tipo:'radio', obrigatoria:true, opcoes:['Não','Sim','Não sei'] },
+    { id:'bracoDominante', rotulo:'Com qual mão você escreve?', ajuda:'O implante costuma ser colocado no braço que você usa menos.', tipo:'radio', obrigatoria:true, opcoes:['Direita','Esquerda','As duas'] },
+    { id:'desmaio', rotulo:'Você costuma desmaiar ou passar mal com agulha, sangue ou procedimentos?', tipo:'radio', obrigatoria:true, opcoes:['Não','Sim','Às vezes'] },
+    { id:'implanteAnterior', rotulo:'Você já usou implante antes?', tipo:'radio', obrigatoria:true, opcoes:['Não','Sim, e já tirei','Sim, estou usando agora'] },
+    { id:'problemasImplante', rotulo:'Com o implante anterior, aconteceu algo destes?', tipo:'checkbox', obrigatoria:true,
+      mostrarSe:function(r){return r.implanteAnterior && r.implanteAnterior!=='Não';}, opcoes:[
+      NENHUM,'Tive dificuldade ou problema na retirada','Parei antes do tempo por causa do sangramento','Parei antes do tempo por outros efeitos (dor de cabeça, espinhas, peso, humor)','Outro problema' ] },
+    { id:'aceitaSangramento', rotulo:'Com o implante, a menstruação costuma mudar: pode ficar irregular, vir mais vezes ou parar de vir. Isso não faz mal à saúde. Você aceitaria essa mudança?', tipo:'radio', obrigatoria:true, opcoes:[
+      'Sim, aceito','Tenho dúvidas sobre isso','Não aceitaria' ] }
+  ]},
+  { titulo: 'Confirmação', perguntas: [
+    { id:'consentimento', rotulo:'Autorização', tipo:'checkbox', obrigatoria:true, opcoes:[
+      'Declaro que as respostas são verdadeiras e autorizo a equipe de saúde a usar estas informações para avaliar minha indicação ao implante, com sigilo (LGPD).' ] }
+  ]}
+];
+
+/* ============================================================
+   CLASSIFICAÇÃO (critérios de elegibilidade)
+   Categoria 4 -> NÃO ELEGÍVEL
+   Categoria 3 / interações / dúvida de gravidez -> AVALIAR COM MÉDICO
+   Demais -> ELEGÍVEL (com observações para a equipe)
+   ============================================================ */
+function contem(lista, valor){ return (lista||[]).indexOf(valor) >= 0; }
+function marcouAlgo(lista){ return (lista||[]).filter(function(x){return x!==NENHUM;}).length > 0; }
+function diasEntre(dataIso, hoje){
+  if(!dataIso) return null;
+  var d = new Date(dataIso + 'T00:00:00');
+  if(isNaN(d)) return null;
+  return Math.floor((hoje - d) / 86400000);
+}
+function calcularIdade(dataIso, hoje){
+  if(!dataIso) return null;
+  var n = new Date(dataIso + 'T00:00:00');
+  if(isNaN(n)) return null;
+  var idade = hoje.getFullYear() - n.getFullYear();
+  var m = hoje.getMonth() - n.getMonth();
+  if(m < 0 || (m === 0 && hoje.getDate() < n.getDate())) idade--;
+  return idade;
+}
+
+function classificar(r, hoje){
+  hoje = hoje || new Date();
+  var cat4 = [], cat3 = [], obs = [];
+
+  // ---------- Categoria 4 (contraindicação absoluta) ----------
+  if(r.possivelGravidez === 'Sim') cat4.push('Possível gravidez atual (relatada pela paciente)');
+  if(r.cancerMama === 'Sim, tenho agora ou estou em tratamento') cat4.push('Câncer de mama atual');
+  if(r.cancerMama === 'Sim, tratei e terminei há menos de 5 anos') cat4.push('Câncer de mama tratado há menos de 5 anos (OMS: equivalente a atual)');
+  if(r.outraNeoplasia === 'Sim') cat4.push('Outra neoplasia sensível a esteroides sexuais');
+
+  // ---------- Categoria 3 / avaliar com médico ----------
+  if(r.possivelGravidez === 'Não sei') cat3.push('Paciente não sabe se está grávida');
+  if(r.sangramentoIrregular === 'Sim') cat3.push('Sangramento genital irregular não investigado');
+  if(r.sangramentoIrregular === 'Não sei') cat3.push('Dúvida sobre sangramento genital irregular não investigado');
+  if(r.trombose === 'Sim, estou com trombose agora e NÃO uso anticoagulante') cat3.push('TEV agudo sem anticoagulação');
+  if(r.iamAvc === 'Sim, enquanto estava usando o implante') cat3.push('IAM/AVC em vigência do implante');
+  if(r.enxaqueca === 'Sim, com aura que começou enquanto eu usava o implante') cat3.push('Enxaqueca com aura iniciada em uso do método');
+  (r.figado||[]).forEach(function(f){ if(f!==NENHUM) cat3.push('Fígado: ' + f); });
+  if(r.lupus === 'Sim, e o anticorpo antifosfolípide é positivo (SAF)') cat3.push('LES com anticorpo antifosfolípide positivo');
+  if(r.lupus === 'Sim, mas não sei sobre esse anticorpo') cat3.push('LES com status de antifosfolípide desconhecido');
+  if(r.alergia === 'Sim') cat3.push('Hipersensibilidade ao etonogestrel/componentes');
+  if(r.cancerMama === 'Sim, tratei há mais de 5 anos e estou sem a doença') cat3.push('Câncer de mama tratado há mais de 5 anos');
+  if(r.outraNeoplasia === 'Não sei') cat3.push('Dúvida sobre neoplasia sensível a hormônio');
+
+  var coag = (r.coagulacao||[]).filter(function(x){return x!==NENHUM;});
+  if(coag.length) cat3.push('Coagulação/sangramento (risco no procedimento): ' + coag.join(', '));
+  if(contem(r.trombofilia,'Eu tenho trombofilia (já fiz exame e deu alterado)')) cat3.push('Trombofilia conhecida (OMS cat. 2; revisar)');
+  if(contem(r.alergiaProcedimento,'Anestesia local (lidocaína, "xilocaína", anestesia de dentista)')) cat3.push('Alergia a anestésico local');
+  if(r.aceitaSangramento === 'Não aceitaria') cat3.push('Não aceita mudança no padrão de sangramento: aconselhar/considerar outro método');
+
+  // Interações medicamentosas (indutores enzimáticos)
+  var indutores = (r.indutores||[]).filter(function(x){return x!==NENHUM;});
+  if(indutores.length) cat3.push('Indutor enzimático: ' + indutores.join(', ') + ' (reduz eficácia; preservativo sempre ou outro método)');
+  var arv = r.antirretroviral || [];
+  if(contem(r.hivTb,'HIV')){
+    if(contem(arv,'Efavirenz')) cat3.push('Efavirenz: avaliar troca por dolutegravir; se não for possível, ofertar outro método');
+    if(arv.some(function(a){return a.indexOf('Ritonavir')===0;})) cat3.push('Ritonavir/IP potencializado: indutor enzimático');
+    if(contem(arv,'Não sei')) cat3.push('HIV com esquema antirretroviral desconhecido');
+    if(contem(arv,'Outro')) obs.push('HIV: antirretroviral "outro"; conferir interações');
+    if(contem(arv,'Dolutegravir') && !contem(arv,'Efavirenz')) obs.push('HIV em uso de dolutegravir (sem interação relevante)');
+    if(contem(arv,'Não tomo remédio para HIV')) obs.push('HIV sem TARV');
+  }
+  if(contem(r.hivTb,'Tuberculose (em tratamento)')){
+    if(r.rifampicina === 'Sim') cat3.push('Tuberculose em uso de rifampicina/rifabutina (indutor enzimático)');
+    else if(r.rifampicina === 'Não sei') cat3.push('Tuberculose em tratamento; confirmar uso de rifampicina');
+    else obs.push('Tuberculose em tratamento sem rifamicina');
+  }
+
+  // ---------- Chance de gravidez hoje ----------
+  var diasDum = diasEntre(r.dum, hoje);
+  var posParto = r.partoRecente === 'Sim';
+  var criterios = [];
+  if(r.relacaoDesdeMenstruacao === 'Não') criterios.push('sem relação desde a última menstruação');
+  var metodoConfiavel = r.mac && ['Nenhum','Coito interrompido / tabelinha','Outro'].indexOf(r.mac) < 0;
+  if(metodoConfiavel && r.macCorreto === 'Sim, sempre') criterios.push('uso correto de método confiável (' + r.mac + ')');
+  if(diasDum !== null && diasDum >= 0 && diasDum <= 6) criterios.push('até 7 dias do início da menstruação');
+  if(posParto && r.amamentacao === 'Não' && (r.tempoPosParto === 'Menos de 21 dias' || r.tempoPosParto === 'Entre 21 dias e 4 semanas')) criterios.push('< 4 semanas pós-parto sem amamentar');
+  if(r.abortoRecente === 'Sim, há 7 dias ou menos') criterios.push('até 7 dias pós-aborto');
+  if(posParto && r.amamentacao === 'Sim, só leite materno (ou quase só)' && r.menstruacaoVoltou === 'Não' && r.tempoPosParto !== 'Mais de 6 meses') criterios.push('LAM: amamentação exclusiva, amenorreia, < 6 meses pós-parto');
+  var gravidezDescartada = criterios.length > 0;
+
+  // Atraso menstrual sem nenhum critério que explique
+  var amenorreiaEsperada = (posParto && r.menstruacaoVoltou === 'Não') || r.relacaoDesdeMenstruacao === 'Não se aplica / não menstruo';
+  if(!gravidezDescartada && r.possivelGravidez === 'Não' && diasDum !== null && diasDum > 35 && !amenorreiaEsperada && r.relacaoDesdeMenstruacao === 'Sim'){
+    cat3.push('Possível atraso menstrual (DUM há ' + diasDum + ' dias) com relação desprotegida: solicitar teste de gravidez');
+  }
+
+  // ---------- Observações (não mudam a elegibilidade) ----------
+  var idade = calcularIdade(r.nascimento, hoje);
+  if(idade !== null && idade < 18) obs.push('Adolescente (' + idade + ' anos): garantir sigilo; não exige autorização dos responsáveis');
+  if(r.has === 'Sim') obs.push('HAS'); if(r.has === 'Não sei') obs.push('HAS: não sabe');
+  if(r.dm === 'Sim') obs.push('DM'); if(r.dm === 'Não sei') obs.push('DM: não sabe');
+  if(r.obesidade === 'Sim') obs.push('Obesidade');
+  if(r.tabagismo === 'Sim') obs.push('Tabagista'); if(r.tabagismo === 'Parei de fumar') obs.push('Ex-tabagista');
+  if(r.cardiopatia === 'Sim') obs.push('Cardiopatia/valvopatia'); if(r.cardiopatia === 'Não sei') obs.push('Cardiopatia: não sabe');
+  if(contem(r.trombofilia,'Mãe, pai, irmã/irmão ou filha/filho já teve trombose')) obs.push('TEV em parente de 1º grau (cat. 1)');
+  if(contem(r.trombofilia,'Não sei')) obs.push('Trombofilia/história familiar: não sabe');
+  ['Látex (borracha de luva ou de camisinha)','Antisséptico para limpar a pele (iodo/povidine ou clorexidina)'].forEach(function(a){ if(contem(r.alergiaProcedimento,a)) obs.push('Alergia: ' + a.split(' (')[0] + ' (usar alternativa)'); });
+  if(contem(r.alergiaProcedimento,'Não sei')) obs.push('Alergias do procedimento: não sabe');
+  if(r.queloide === 'Sim') obs.push('Tendência a queloide');
+  if(r.bracoDominante === 'Direita') obs.push('Destra: inserir no braço esquerdo');
+  if(r.bracoDominante === 'Esquerda') obs.push('Canhota: inserir no braço direito');
+  if(r.desmaio === 'Sim' || r.desmaio === 'Às vezes') obs.push('Reação vasovagal com procedimentos: inserir deitada');
+  var probl = (r.problemasImplante||[]).filter(function(x){return x!==NENHUM;});
+  if(probl.length) obs.push('Implante anterior: ' + probl.join(', '));
+  if(r.aceitaSangramento === 'Tenho dúvidas sobre isso') obs.push('Dúvidas sobre mudança no sangramento: reforçar aconselhamento');
+  if(marcouAlgo(r.saudeMental)) obs.push('Saúde mental/SPA: ' + r.saudeMental.filter(function(x){return x!==NENHUM;}).join(', '));
+  if(marcouAlgo(r.teratogenicos)) obs.push('Uso de teratogênico (' + r.teratogenicos.filter(function(x){return x!==NENHUM;}).join(', ') + '): priorizar método altamente eficaz');
+  if(r.iamAvc === 'Sim, no passado') obs.push('História de IAM/AVC (cat. 2)');
+  if(r.trombose === 'Sim, estou tratando agora com anticoagulante') obs.push('TEV atual em anticoagulação (cat. 2)');
+  if(r.trombose === 'Sim, no passado (já tratei)') obs.push('História de TEV (cat. 2)');
+  if(r.enxaqueca === 'Sim, com aura') obs.push('Enxaqueca com aura prévia à inserção (sem contraindicação)');
+  if(r.lupus === 'Sim, e o anticorpo antifosfolípide é negativo') obs.push('LES sem antifosfolípide');
+  if(r.outrosMedicamentos) obs.push('Outros medicamentos: ' + r.outrosMedicamentos);
+  if(r.outraCondicao) obs.push('Outra condição: ' + r.outraCondicao);
+  if(r.interesse === 'Tenho interesse, mas ainda tenho dúvidas') obs.push('Paciente ainda com dúvidas sobre o método');
+  if(r.interesse === 'Já uso o implante e quero trocar') obs.push('Troca de implante');
+
+  // Contracepção de reserva (orientação para o dia da inserção)
+  var reserva;
+  if(r.interesse === 'Já uso o implante e quero trocar') reserva = 'Troca dentro de 3 anos: sem abstinência prévia; preservativo por 7 dias após';
+  else if(r.abortoRecente === 'Sim, há 7 dias ou menos') reserva = 'Pós-aborto: dispensa reserva se inserido no dia do aborto; depois, preservativo por 7 dias';
+  else if(posParto && r.menstruacaoVoltou === 'Sim') reserva = 'Pós-parto com retorno menstrual: preservativo por 7 dias';
+  else if(posParto && r.amamentacao === 'Sim, só leite materno (ou quase só)') reserva = r.tempoPosParto === 'Mais de 6 meses' ? 'AME > 6 meses: preservativo por 7 dias' : 'AME < 6 meses em amenorreia: reserva não necessária';
+  else if(posParto && r.amamentacao === 'Sim, mas o bebê também toma fórmula ou outros alimentos') reserva = r.tempoPosParto === 'Menos de 21 dias' ? 'Amamentação não exclusiva < 21 dias: reserva não necessária' : 'Amamentação não exclusiva ≥ 21 dias: preservativo por 7 dias';
+  else reserva = 'Se inserido do 1º ao 5º dia do ciclo: sem reserva; fora disso, preservativo por 7 dias';
+
+  var classe = cat4.length ? 'NÃO ELEGÍVEL' : (cat3.length ? 'AVALIAR COM MÉDICO' : 'ELEGÍVEL');
+  return {
+    classificacao: classe,
+    idade: idade,
+    contraindicacoesCat4: cat4,
+    avaliarCat3: cat3,
+    observacoes: obs,
+    gravidezDescartada: gravidezDescartada ? 'Sim: ' + criterios.join('; ') : 'Não pelas respostas: confirmar no dia (teste se dúvida, ≥ 2 semanas após última relação)',
+    contracepcaoReserva: reserva
+  };
+}
+/* ==================== FIM DA CLASSIFICAÇÃO ==================== */
+
+/* ============================================================
+   INTERFACE
+   ============================================================ */
+var respostas = {};
+var secoes = [];
+
+function esc(t){ return String(t).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];}); }
+
+function montarPerguntas(){
+  var html = '';
+  PASSOS.forEach(function(p, i){
+    html += '<div class="card" data-passo="' + i + '"><h2>' + (i + 1) + '. ' + esc(p.titulo) + '</h2>';
+    p.perguntas.forEach(function(q){
+      html += '<div class="pergunta" data-id="' + q.id + '">';
+      html += '<label class="titulo"' + (['texto','tel','data','textarea'].indexOf(q.tipo)>=0 ? ' for="q_'+q.id+'"' : '') + '>' + esc(q.rotulo) + (q.obrigatoria ? ' *' : '') + '</label>';
+      if(q.ajuda) html += '<p class="ajuda">' + esc(q.ajuda) + '</p>';
+      if(q.tipo === 'radio' || q.tipo === 'checkbox'){
+        html += '<div class="opcoes">';
+        q.opcoes.forEach(function(o, k){
+          html += '<label><input type="' + q.tipo + '" name="' + q.id + '" value="' + esc(o) + '"><span>' + esc(o) + '</span></label>';
+        });
+        html += '</div>';
+      } else if(q.tipo === 'textarea'){
+        html += '<textarea id="q_' + q.id + '" name="' + q.id + '"></textarea>';
+      } else {
+        var t = q.tipo === 'data' ? 'date' : (q.tipo === 'tel' ? 'tel' : 'text');
+        html += '<input type="' + t + '" id="q_' + q.id + '" name="' + q.id + '"' + (t==='date' ? ' max="' + new Date().toISOString().slice(0,10) + '"' : '') + '>';
+        if(q.id === 'nascimento') html += '<div class="idade" id="mostraIdade"></div>';
+      }
+      html += '<div class="erro-campo">Por favor, responda esta pergunta.</div></div>';
+    });
+    html += '</div>';
+  });
+  document.getElementById('passosPerguntas').innerHTML = html;
+}
+
+function lerRespostas(){
+  PASSOS.forEach(function(p){ p.perguntas.forEach(function(q){
+    if(q.tipo === 'checkbox'){
+      respostas[q.id] = Array.prototype.map.call(document.querySelectorAll('input[name="'+q.id+'"]:checked'), function(e){return e.value;});
+    } else if(q.tipo === 'radio'){
+      var e = document.querySelector('input[name="'+q.id+'"]:checked'); respostas[q.id] = e ? e.value : '';
+    } else {
+      respostas[q.id] = (document.querySelector('[name="'+q.id+'"]').value || '').trim();
+    }
+  });});
+  // Perguntas escondidas não contam
+  PASSOS.forEach(function(p){ p.perguntas.forEach(function(q){
+    if(q.mostrarSe && !q.mostrarSe(respostas)) respostas[q.id] = q.tipo === 'checkbox' ? [] : '';
+  });});
+}
+
+function atualizarVisibilidade(){
+  lerRespostas();
+  PASSOS.forEach(function(p){ p.perguntas.forEach(function(q){
+    if(!q.mostrarSe) return;
+    document.querySelector('.pergunta[data-id="'+q.id+'"]').classList.toggle('oculto', !q.mostrarSe(respostas));
+  });});
+  var total = 0, feitas = 0;
+  PASSOS.forEach(function(p){ p.perguntas.forEach(function(q){
+    if(!q.obrigatoria || (q.mostrarSe && !q.mostrarSe(respostas))) return;
+    total++; var v = respostas[q.id]; if(Array.isArray(v) ? v.length : v) feitas++;
+  });});
+  document.getElementById('progresso').style.width = Math.round(feitas / total * 100) + '%';
+  var idade = calcularIdade(respostas.nascimento, new Date());
+  var el = document.getElementById('mostraIdade');
+  if(el) el.textContent = (idade !== null && idade >= 0 && idade < 120) ? 'Idade: ' + idade + ' anos' : '';
+}
+
+function validarTudo(){
+  lerRespostas();
+  var ok = true, primeiro = null;
+  var todas = []; PASSOS.forEach(function(p){ todas = todas.concat(p.perguntas); });
+  todas.forEach(function(q){
+    var div = document.querySelector('.pergunta[data-id="'+q.id+'"]');
+    var visivel = !q.mostrarSe || q.mostrarSe(respostas);
+    var v = respostas[q.id];
+    var vazio = Array.isArray(v) ? v.length === 0 : !v;
+    var invalido = visivel && q.obrigatoria && vazio;
+    if(visivel && q.id === 'nascimento' && v){
+      var idade = calcularIdade(v, new Date());
+      if(idade === null || idade < 9 || idade > 65) invalido = true;
+    }
+    div.classList.toggle('invalida', invalido);
+    if(invalido){ ok = false; if(!primeiro) primeiro = div; }
+  });
+  if(primeiro) primeiro.scrollIntoView({behavior:'smooth', block:'center'});
+  return ok;
+}
+
+function mostrar(nome){
+  document.querySelectorAll('.passo').forEach(function(s){ s.classList.toggle('oculto', s.getAttribute('data-passo') !== String(nome)); });
+  window.scrollTo(0,0);
+}
+
+// Opção "Nenhum" desmarca as outras e vice-versa
+document.addEventListener('change', function(e){
+  var t = e.target;
+  if(t.type === 'checkbox' && t.checked){
+    var grupo = document.querySelectorAll('input[name="'+t.name+'"]');
+    grupo.forEach(function(o){
+      if(t.value === NENHUM && o !== t) o.checked = false;
+      if(t.value !== NENHUM && o.value === NENHUM) o.checked = false;
+    });
+  }
+  var div = t.closest('.pergunta'); if(div) div.classList.remove('invalida');
+  atualizarVisibilidade();
+});
+document.addEventListener('input', function(e){ if(e.target.name === 'nascimento') atualizarVisibilidade(); });
+
+document.addEventListener('click', function(e){
+  var acao = e.target.getAttribute && e.target.getAttribute('data-acao');
+  if(!acao) return;
+  if(acao === 'enviar'){
+    if(!validarTudo()) return;
+    enviar(e.target);
+  }
+});
+
+function montarLinha(r, res){
+  // Colunas na ordem em que aparecem na planilha
+  var linha = [
+    ['Nome', r.nome], ['Data de nascimento', r.nascimento], ['Idade', res.idade], ['Telefone', r.telefone],
+    ['Classificação', res.classificacao],
+    ['Contraindicações (cat. 4)', res.contraindicacoesCat4.join(' | ')],
+    ['Avaliar com médico (cat. 3 / interações)', res.avaliarCat3.join(' | ')],
+    ['Observações', res.observacoes.join(' | ')],
+    ['Gravidez descartada hoje?', res.gravidezDescartada],
+    ['Contracepção de reserva', res.contracepcaoReserva]
+  ];
+  PASSOS.forEach(function(p){ p.perguntas.forEach(function(q){
+    if(['nome','nascimento','telefone','consentimento'].indexOf(q.id) >= 0) return;
+    var v = r[q.id]; linha.push([q.rotulo, Array.isArray(v) ? v.join(', ') : v]);
+  });});
+  linha.push(['Consentimento LGPD', r.consentimento && r.consentimento.length ? 'Sim' : 'Não']);
+  return linha;
+}
+
+function enviar(botao){
+  lerRespostas();
+  var res = classificar(respostas, new Date());
+  var linha = montarLinha(respostas, res);
+  botao.disabled = true; botao.textContent = 'Enviando...';
+  var concluir = function(){ mostrarResultado(res); };
+  var falhar = function(err){
+    botao.disabled = false; botao.textContent = 'Enviar respostas';
+    alert('Não foi possível enviar agora. Verifique sua internet e tente de novo.\n\n' + (err && err.message ? err.message : ''));
+  };
+  if(NO_APPS_SCRIPT){
+    google.script.run.withSuccessHandler(concluir).withFailureHandler(falhar).salvarResposta(linha);
+  } else if(!MODO_DEMO){
+    fetch(ENDERECO_PLANILHA, { method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(linha) })
+      .then(concluir).catch(falhar);
+  } else {
+    console.log('Modo demonstração. Linha que seria salva:', linha);
+    setTimeout(concluir, 400);
+  }
+}
+
+function mostrarResultado(res){
+  var caixa = document.getElementById('caixaResultado');
+  var primeiroNome = esc((respostas.nome || '').split(' ')[0]);
+  if(res.classificacao === 'ELEGÍVEL'){
+    caixa.className = 'resultado elegivel';
+    caixa.innerHTML = '<h2>Tudo certo, ' + primeiroNome + '!</h2><p>Pelas suas respostas, <b>o implante parece ser uma opção segura para você</b>. A equipe vai conferir as informações e entrar em contato para agendar. Abaixo estão mais informações sobre como é usar o implante.</p>';
+    document.getElementById('infoElegivel').classList.remove('oculto');
+  } else if(res.classificacao === 'AVALIAR COM MÉDICO'){
+    caixa.className = 'resultado avaliar';
+    caixa.innerHTML = '<h2>Obrigada, ' + primeiroNome + '!</h2><p>Recebemos suas respostas. Algumas delas precisam ser <b>conversadas com a equipe antes da colocação</b>. Isso não quer dizer que você não pode usar o implante. Vamos entrar em contato.</p>';
+  } else {
+    caixa.className = 'resultado nao';
+    caixa.innerHTML = '<h2>Obrigada, ' + primeiroNome + '!</h2><p>Recebemos suas respostas. Pelo que você informou, <b>o implante pode não ser o método mais indicado para você neste momento</b>. A equipe vai entrar em contato para conversar e ajudar a escolher a melhor opção.</p>' +
+      (respostas.possivelGravidez === 'Sim' ? '<p>Como você acha que pode estar grávida, procure a unidade de saúde para fazer um teste de gravidez.</p>' : '');
+  }
+  document.getElementById('progresso').style.width = '100%';
+  mostrar('resultado');
+}
+
+// Início
+montarPerguntas();
+if(MODO_DEMO) document.getElementById('avisoTeste').classList.remove('oculto');
+mostrar('formulario');
+atualizarVisibilidade();
+</script>
+</body>
+</html>

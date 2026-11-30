@@ -29,6 +29,8 @@
   .opcoes input{margin-top:4px;accent-color:var(--cor);flex-shrink:0}
   input[type=text],input[type=tel],input[type=date],textarea{width:100%;padding:10px 12px;border:1px solid var(--borda);border-radius:10px;font:inherit}
   textarea{min-height:80px}
+  .data3{display:grid;grid-template-columns:1fr 1.6fr 1.2fr;gap:8px}
+  .data3 select{width:100%;padding:10px 8px;border:1px solid var(--borda);border-radius:10px;font:inherit;background:#fff;color:var(--texto)}
   .erro-campo{color:var(--erro);font-size:.9rem;margin-top:4px;display:none}
   .pergunta.invalida .erro-campo{display:block}
   .pergunta.invalida > label.titulo{color:var(--erro)}
@@ -428,12 +430,24 @@ function montarPerguntas(){
         html += '</div>';
       } else if(q.tipo === 'textarea'){
         html += '<textarea id="q_' + q.id + '" name="' + q.id + '"></textarea>';
-      } else {
-        var t = q.tipo === 'data' ? 'date' : (q.tipo === 'tel' ? 'tel' : 'text');
-        html += '<input type="' + t + '" id="q_' + q.id + '" name="' + q.id + '"' + (t==='date' ? ' max="' + new Date().toISOString().slice(0,10) + '"' : '') + '>';
+      } else if(q.tipo === 'data'){
+        var anoAtual = new Date().getFullYear();
+        var anos = [];
+        if(q.id === 'nascimento'){ for(var a = anoAtual - 9; a >= anoAtual - 65; a--) anos.push(a); }
+        else { anos = [anoAtual, anoAtual - 1]; }
+        var dias = '<option value="">Dia</option>'; for(var d = 1; d <= 31; d++) dias += '<option value="' + (d<10?'0':'') + d + '">' + d + '</option>';
+        var mesesNomes = ['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+        var meses = '<option value="">Mês</option>'; mesesNomes.forEach(function(m, k){ meses += '<option value="' + (k<9?'0':'') + (k+1) + '">' + m + '</option>'; });
+        var anosOpt = '<option value="">Ano</option>'; anos.forEach(function(a){ anosOpt += '<option value="' + a + '">' + a + '</option>'; });
+        html += '<div class="data3"><select name="' + q.id + '_d" aria-label="Dia">' + dias + '</select>' +
+                '<select name="' + q.id + '_m" aria-label="Mês">' + meses + '</select>' +
+                '<select name="' + q.id + '_a" aria-label="Ano">' + anosOpt + '</select></div>';
         if(q.id === 'nascimento') html += '<div class="idade" id="mostraIdade"></div>';
+      } else {
+        var t = q.tipo === 'tel' ? 'tel' : 'text';
+        html += '<input type="' + t + '" id="q_' + q.id + '" name="' + q.id + '">';
       }
-      html += '<div class="erro-campo">Por favor, responda esta pergunta.</div></div>';
+      html += '<div class="erro-campo">' + (q.tipo === 'data' ? 'Por favor, escolha uma data válida (dia, mês e ano).' : 'Por favor, responda esta pergunta.') + '</div></div>';
     });
     html += '</div>';
   });
@@ -446,6 +460,12 @@ function lerRespostas(){
       respostas[q.id] = Array.prototype.map.call(document.querySelectorAll('input[name="'+q.id+'"]:checked'), function(e){return e.value;});
     } else if(q.tipo === 'radio'){
       var e = document.querySelector('input[name="'+q.id+'"]:checked'); respostas[q.id] = e ? e.value : '';
+    } else if(q.tipo === 'data'){
+      var dd = document.querySelector('[name="'+q.id+'_d"]').value, mm = document.querySelector('[name="'+q.id+'_m"]').value, aa = document.querySelector('[name="'+q.id+'_a"]').value;
+      var iso = (dd && mm && aa) ? aa + '-' + mm + '-' + dd : '';
+      // descarta datas impossíveis (ex.: 31 de fevereiro) e datas no futuro
+      if(iso){ var dt = new Date(iso + 'T00:00:00'); if(isNaN(dt) || dt.getDate() !== Number(dd) || dt > new Date()) iso = 'invalida'; }
+      respostas[q.id] = iso;
     } else {
       respostas[q.id] = (document.querySelector('[name="'+q.id+'"]').value || '').trim();
     }
@@ -483,7 +503,8 @@ function validarTudo(){
     var v = respostas[q.id];
     var vazio = Array.isArray(v) ? v.length === 0 : !v;
     var invalido = visivel && q.obrigatoria && vazio;
-    if(visivel && q.id === 'nascimento' && v){
+    if(visivel && q.tipo === 'data' && v === 'invalida') invalido = true;
+    if(visivel && q.id === 'nascimento' && v && v !== 'invalida'){
       var idade = calcularIdade(v, new Date());
       if(idade === null || idade < 9 || idade > 65) invalido = true;
     }
@@ -512,7 +533,6 @@ document.addEventListener('change', function(e){
   var div = t.closest('.pergunta'); if(div) div.classList.remove('invalida');
   atualizarVisibilidade();
 });
-document.addEventListener('input', function(e){ if(e.target.name === 'nascimento') atualizarVisibilidade(); });
 
 document.addEventListener('click', function(e){
   var acao = e.target.getAttribute && e.target.getAttribute('data-acao');

@@ -107,6 +107,7 @@
   <!-- ===================== RESULTADO ===================== -->
   <section class="passo oculto" data-passo="resultado">
     <div id="caixaResultado" class="resultado"></div>
+    <div id="avisoFinal" class="destaque" style="background:var(--alerta-bg)"><b>IMPORTANTE – Evitar gravidez antes da colocação do implante</b><br>A partir de hoje até o dia da colocação, <b>evite relações sexuais ou utilize camisinha do início ao fim em todas as relações</b>.<br>Caso tenha relação sem proteção ou a camisinha estoure, avise a equipe de saúde antes do procedimento.</div>
     <div id="infoElegivel" class="oculto">
       <div class="card">
         <h2>Como é usar o implante</h2>
@@ -198,9 +199,9 @@ var PASSOS = [
     { id:'macCorreto', rotulo:'Você usa esse método do jeito certo, sem esquecer, atrasar ou falhar?', ajuda:'Ex.: não esquece a pílula, a injeção está em dia, usa camisinha em todas as relações.', tipo:'radio', obrigatoria:true,
       mostrarSe:function(r){return r.mac && r.mac!=='Nenhum' && r.mac!=='Coito interrompido / tabelinha';}, opcoes:['Sim, sempre','Não / às vezes falho'] },
     { id:'avisoGravidez', tipo:'aviso', html:'<b>IMPORTANTE – Evitar gravidez antes da colocação do implante</b><br>Para colocar o implante contraceptivo, precisamos ter segurança de que você não está grávida.<br>A partir de hoje até o dia da colocação, <b>evite relações sexuais ou utilize camisinha do início ao fim em todas as relações</b>.<br>Caso tenha relação sem proteção ou a camisinha estoure, avise a equipe de saúde antes do procedimento.' },
-    { id:'ultimaRelacaoDesprotegida', rotulo:'Quando foi sua última relação sexual sem proteção?', tipo:'radio', obrigatoria:true, opcoes:[
+    { id:'ultimaRelacaoDesprotegida', rotulo:'Quando foi sua última relação sexual sem proteção (sem nenhum método, ou com falha: camisinha estourou, esqueceu a pílula, injeção atrasada)?', tipo:'radio', obrigatoria:true, opcoes:[
       'Nunca tive relação sexual','Há mais de 21 dias','Entre 6 e 21 dias atrás','Nos últimos 5 dias','Não sei informar' ] },
-    { id:'compromissoCamisinha', rotulo:'Você se compromete a utilizar camisinha em todas as relações sexuais ou evitar relações até o dia da colocação do implante?', tipo:'radio', obrigatoria:true, opcoes:['Sim','Não'] },
+    { id:'compromissoCamisinha', rotulo:'Você se compromete a utilizar camisinha em todas as relações sexuais ou evitar relações até o dia da colocação do implante?', tipo:'radio', obrigatoria:true, opcoes:['Sim','Tenho dificuldade (por exemplo, o parceiro não aceita camisinha)'] },
     { id:'sangramentoIrregular', rotulo:'Você tem tido sangramento vaginal fora do normal (fora da menstruação, depois da relação) que ainda não foi avaliado por um profissional?', tipo:'radio', obrigatoria:true, opcoes:['Não','Sim','Não sei'] }
   ]},
   { titulo: 'Sua saúde', perguntas: [
@@ -364,7 +365,7 @@ function classificar(r, hoje){
   if(idade !== null && idade < 18) obs.push('Adolescente (' + idade + ' anos): garantir sigilo; não exige autorização dos responsáveis');
   if(r.ultimaRelacaoDesprotegida === 'Entre 6 e 21 dias atrás') obs.push('Relação desprotegida há 6–21 dias: teste de gravidez só confiável após 21 dias');
   if(r.ultimaRelacaoDesprotegida === 'Não sei informar') obs.push('Não sabe informar última relação desprotegida');
-  if(r.compromissoCamisinha === 'Não') obs.push('NÃO se compromete com camisinha/abstinência até a inserção: reforçar orientação');
+  if(r.compromissoCamisinha && r.compromissoCamisinha !== 'Sim') obs.push('DIFICULDADE com camisinha/abstinência até a inserção (avaliar autonomia/parceiro): reforçar orientação');
   if(r.has === 'Sim') obs.push('HAS'); if(r.has === 'Não sei') obs.push('HAS: não sabe');
   if(r.dm === 'Sim') obs.push('DM'); if(r.dm === 'Não sei') obs.push('DM: não sabe');
   if(r.obesidade === 'Sim') obs.push('Obesidade');
@@ -609,6 +610,7 @@ function mostrarResultado(res){
     caixa.className = 'resultado nao';
     caixa.innerHTML = '<h2>Obrigada, ' + primeiroNome + '!</h2><p>Recebemos suas respostas. Pelo que você informou, <b>o implante pode não ser o método mais indicado para você neste momento</b>. A equipe vai entrar em contato para conversar e ajudar a escolher a melhor opção.</p>' +
       (respostas.possivelGravidez === 'Sim' ? '<p>Como você acha que pode estar grávida, procure a unidade de saúde para fazer um teste de gravidez.</p>' : '');
+    if(respostas.possivelGravidez === 'Sim') document.getElementById('avisoFinal').classList.add('oculto');
   }
   document.getElementById('progresso').style.width = '100%';
   mostrar('resultado');
